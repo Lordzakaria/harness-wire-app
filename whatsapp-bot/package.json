@@ -1,0 +1,14 @@
+{
+  "name": "harness-wire-whatsapp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WhatsApp assistant: send wire-list Excel files, get the harness comparison, cutting gap and Excel reports back",
+  "main": "src/server.js",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node src/server.js", "test": "node test/run-test.js" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "exceljs": "4.4.0",
+    "xlsx": "0.18.5"
+  }
+}
