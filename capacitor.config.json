@@ -1,0 +1,7 @@
+{
+  "appId": "app.harnesswire.compare",
+  "appName": "Harness Wire",
+  "webDir": "web",
+  "android": { "allowMixedContent": false, "captureInput": true, "webContentsDebuggingEnabled": false },
+  "plugins": { "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#1D2731" } }
+}

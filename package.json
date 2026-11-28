@@ -1,0 +1,21 @@
+{
+  "name": "harness-wire-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Harness Wire Comparison as an installable web app (Android + iPhone) and an Android APK",
+  "scripts": {
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "android:icons": "capacitor-assets generate --android --iconBackgroundColor #1D2731 --splashBackgroundColor #1D2731"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.4",
+    "@capacitor/core": "6.2.4",
+    "@capacitor/filesystem": "6.0.4",
+    "@capacitor/share": "6.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "3.0.5",
+    "@capacitor/cli": "6.2.4"
+  }
+}

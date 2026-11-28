@@ -1,0 +1,28 @@
+# Render blueprint: the WhatsApp assistant (folder whatsapp-bot)
+services:
+  - type: web
+    name: harness-wire-whatsapp
+    runtime: node
+    rootDir: whatsapp-bot
+    plan: free
+    region: frankfurt
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: PHONE_NUMBER_ID
+        sync: false
+      - key: APP_SECRET
+        sync: false
+      - key: VERIFY_TOKEN
+        generateValue: true
+      - key: ALLOWED_NUMBERS
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: CLAUDE_MODEL
+        value: claude-sonnet-5-5
