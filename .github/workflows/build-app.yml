@@ -1,0 +1,78 @@
+# Publishes the installable web app (Android + iPhone) to GitHub Pages
+# and builds the Android APK. Runs on every change to the app, or by hand
+# from the Actions tab ("Run workflow").
+name: Build app
+
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'assets/**', 'package.json', 'capacitor.config.json', 'keystore/**', '.github/workflows/build-app.yml']
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: build-app
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Publish web app
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stamp the offline cache version
+        run: sed -i "s/const VERSION = 'hwc-v1'/const VERSION = 'hwc-${{ github.run_number }}'/" web/sw.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Capacitor
+        run: npm install --no-audit --no-fund
+      - name: Create the Android project
+        run: npx cap add android
+      - name: App icon and splash screen
+        continue-on-error: true
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#1D2731' --iconBackgroundColorDark '#1D2731' --splashBackgroundColor '#1D2731' --splashBackgroundColorDark '#1D2731'
+      - name: Copy the web app into the Android project
+        run: npx cap sync android
+      - name: Version number and fixed signing key (so a new APK installs over the old one and keeps your data)
+        run: |
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          mkdir -p ~/.android && cp keystore/debug.keystore ~/.android/debug.keystore
+      - name: Build the APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk Harness-Wire.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Harness-Wire-apk
+          path: Harness-Wire.apk
+      - name: Publish the APK as a download (Releases page)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-${{ github.run_number }}
+          name: Harness Wire app, build ${{ github.run_number }}
+          body: Download Harness-Wire.apk on your Android phone and open it to install or update.
+          files: Harness-Wire.apk
